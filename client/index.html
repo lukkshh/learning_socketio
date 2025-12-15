@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script
+      src="https://cdn.socket.io/4.8.1/socket.io.min.js"
+      integrity="sha384-mkQ3/7FUtcGyoppY6bz/PORYoGqOl7/aSUMn2ymDOJcapfS6PHqxhRTMh1RR0Q6+"
+      crossorigin="anonymous"
+    ></script>
+
+    <title>Document</title>
+    <style>
+      div {
+        border: 1px dashed black;
+      }
+    </style>
+  </head>
+  <body>
+    <input type="text" id="input" />
+    <button onclick="sendRoomMessage()">Send</button>
+    <br />
+
+    <br />
+
+    <div>
+      <ul id="messages"></ul>
+    </div>
+
+    <script>
+      const messages = document.getElementById("messages");
+
+      const socket = io("http://localhost:3000");
+
+      const nick = prompt("set a nickname");
+      // const room = prompt("set a room name");
+
+      let room = null;
+
+      socket.emit("setNickName", nick);
+      socket.emit("joinRoom");
+
+      socket.on("joinedRoom", (data) => {
+        room = data;
+
+        console.log("You joined room with ID:", room);
+      });
+
+      socket.on("connect", () => {
+        console.log("connected to server with id ", socket.id);
+      });
+
+      socket.on("disconnect", () => {
+        console.log("disconnected from server");
+      });
+
+      socket.on("messageRoom", (data) => {
+        const newMessage = document.createElement("li");
+        newMessage.innerText = data;
+        messages.appendChild(newMessage);
+      });
+
+      socket.on("message", (data) => {
+        console.log("message from server: ", data);
+
+        const newMessage = document.createElement("li");
+        newMessage.innerText = data;
+        messages.appendChild(newMessage);
+      });
+
+      // function sendMessage() {
+      //   const msg = document.getElementById("input").value;
+      //   socket.emit("message", msg);
+      // }
+
+      function sendRoomMessage() {
+        const msg = document.getElementById("input").value;
+        socket.emit("messageRoom", msg);
+      }
+    </script>
+  </body>
+</html>
